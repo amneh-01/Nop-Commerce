@@ -1,0 +1,188 @@
+@model TopicModel
+
+@using Nop.Core.Domain.Seo
+@using Nop.Core.Domain.Topics
+@using Nop.Services.Helpers
+
+@inject IWebHelper webHelper
+@inject SeoSettings seoSettings
+
+@{
+    var isPopup = ViewBag.IsPopup ?? false;
+
+    if (!isPopup)
+    {
+        Layout = "_ColumnsOne";
+    }
+
+    if (!Model.IsPasswordProtected)
+    {
+        //title
+        NopHtml.AddTitleParts(!string.IsNullOrEmpty(Model.MetaTitle) ? Model.MetaTitle : Model.Title);
+        //meta
+        NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
+        NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    }
+
+    if (seoSettings.CanonicalUrlsEnabled)
+    {
+        var topicUrl = (await NopUrl.RouteGenericUrlAsync<Topic>(new { SeName = Model.SeName }, webHelper.GetCurrentRequestProtocol())).ToLowerInvariant();
+        NopHtml.AddCanonicalUrlParts(topicUrl, seoSettings.QueryStringInCanonicalUrlsEnabled);
+    }
+
+    //page class
+    NopHtml.AppendPageCssClassParts("html-topic-page");
+}
+@if (Model.IsPasswordProtected)
+{
+    <script asp-location="Footer">
+        $(function() {
+            $('#button-password').on('click', function () {
+                var postData = {
+                    id: $("#topic-@Model.Id").val(),
+                    password: $('#password').val()
+                };
+                addAntiForgeryToken(postData);
+
+                $.ajax({
+                    cache: false,
+                    type: "POST",
+                    url: "@Url.RouteUrl(NopRouteNames.Ajax.TOPIC_AUTHENTICATE)",
+                    data: postData,
+                    dataType: "json",
+                    success: function (data, textStatus, jqXHR) {
+                        if (data.Authenticated) {
+                            $('#ph-topic #ph-title h1').html(data.Title);
+                            if ($('#ph-topic #ph-title h1').text().length == 0) {
+                                $('#ph-title').hide();
+                            }
+                            $('#ph-topic .page-body').html(data.Body);
+                            $('#ph-password').hide();
+                            $('#ph-topic').show();
+                            //we need to re-run the validation plugin after the content is loaded after successful authentication
+                            $.validator.unobtrusive.parse('#ph-topic');
+                        }
+                        else {
+                            $('#password-error').text(data.Error).fadeIn("slow");
+                            $('#ph-password #password').select().focus();
+                        }
+                    }
+                });
+                return false;
+            });
+        });
+
+        $(function() {
+            $('#ph-topic').hide();
+            $('#ph-password #password').select().focus();
+        });
+    </script>
+    <div class="topic-password" id="ph-password">
+        <form asp-route="@NopRouteNames.Ajax.TOPIC_AUTHENTICATE" method="post" autocomplete="off">
+            <input asp-for="Id" id="topic-@Model.Id" type="hidden" />
+            <label for="password" class="enter-password-title">
+                @T("Topic.EnterPassword")
+            </label>
+            <div class="enter-password-form">
+                <input name="password" id="password" type="password" />
+                <button type="submit" id="button-password" class="button-1 topic-password-button">@T("Topic.Button")</button>
+            </div>
+            <div class="password-error" id="password-error" style="display: none;"></div>
+        </form>
+    </div>
+}
+@if (string.Equals(Model.SystemName, "AboutUs", StringComparison.OrdinalIgnoreCase) && !Model.IsPasswordProtected && !isPopup)
+{
+<div class="page topic-page thaqafa-about" id="ph-topic" lang="en" dir="ltr">
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsTop, additionalData = Model })
+    <section class="ta-hero" aria-labelledby="ta-heading">
+        <img src="@Url.Content("~/Themes/Mode/Content/images/about/petra.jpg")" alt="The Street of Facades carved into the sandstone cliffs of Petra" fetchpriority="high" />
+        <div class="ta-hero-content">
+            <span class="ta-eyebrow">Jordanian heritage</span>
+            <h1 id="ta-heading">About Thaqafa</h1>
+            <p>Discover the beauty of cultural heritage through unique handmade products inspired by Jordanian and Arab traditions.</p>
+            <a class="ta-hero-shop" href="@Url.Content("~/cultural-gifts-souvenirs")">Shop Now <span aria-hidden="true">→</span></a>
+        </div>
+    </section>
+    <section class="ta-story ta-section" aria-labelledby="ta-story-heading">
+        <div class="ta-story-text">
+            <span class="ta-eyebrow">Thaqafa</span>
+            <h2 id="ta-story-heading">Our Story</h2>
+            <p>Thaqafa was created to celebrate the beauty of cultural heritage and preserve traditional craftsmanship.</p>
+            <p>We believe that every handmade product carries a unique story, reflecting the history, creativity, and traditions of the people behind it.</p>
+            <p>Our store brings together traditional clothing, handmade pottery, cultural jewelry, and meaningful gifts inspired by Jordanian and Arab heritage.</p>
+            <p>Through Thaqafa, we aim to connect people with authentic cultural products and support the appreciation of traditional arts.</p>
+        </div>
+        <div class="ta-story-images">
+            <figure class="ta-image-main">
+                <img src="@Url.Content("~/Themes/Mode/Content/images/about/embroidery.jpg")" alt="Traditional Jordanian and Palestinian embroidery and handmade decorations" loading="lazy" />
+            </figure>
+            <figure class="ta-image-small">
+                <img src="@Url.Content("~/Themes/Mode/Content/images/about/pottery.jpg")" alt="Jordanian earthenware pottery" loading="lazy" />
+            </figure>
+        </div>
+    </section>
+    <section class="ta-purpose ta-section" aria-labelledby="ta-purpose-heading">
+        <span class="ta-eyebrow">Our purpose</span>
+        <h2 id="ta-purpose-heading">Our Mission &amp; Vision</h2>
+        <div class="ta-purpose-grid">
+            <article>
+                <span class="ta-number" aria-hidden="true">01</span>
+                <h3>Our Mission</h3>
+                <p>To celebrate cultural heritage by offering meaningful traditional products and supporting handmade craftsmanship.</p>
+            </article>
+            <article>
+                <span class="ta-number" aria-hidden="true">02</span>
+                <h3>Our Vision</h3>
+                <p>To connect people around the world with the beauty and stories of Jordanian and Arab traditions.</p>
+            </article>
+        </div>
+    </section>
+    <section class="ta-special ta-section" aria-labelledby="ta-special-heading">
+        <div class="ta-special-photo">
+            <img src="@Url.Content("~/Themes/Mode/Content/images/about/crafts.jpg")" alt="Traditional Jordanian craft clothing" loading="lazy" />
+        </div>
+        <div class="ta-special-text">
+            <span class="ta-eyebrow">The Thaqafa collection</span>
+            <h2 id="ta-special-heading">What Makes Thaqafa Special?</h2>
+            <ul>
+                <li><h3>Authentic Heritage</h3><p>Products inspired by traditional designs.</p></li>
+                <li><h3>Handmade Beauty</h3><p>Celebrating creativity and craftsmanship.</p></li>
+                <li><h3>Meaningful Gifts</h3><p>Unique products with cultural stories.</p></li>
+                <li><h3>Cultural Connection</h3><p>Bringing traditions closer to everyone.</p></li>
+            </ul>
+        </div>
+    </section>
+    <section class="ta-closing" aria-labelledby="ta-closing-heading">
+        <span class="ta-eyebrow">Thaqafa</span>
+        <h2 id="ta-closing-heading">Every Product Has a Story.</h2>
+        <p>Explore our collection and discover the story behind every piece.</p>
+        <a class="ta-link" href="@Url.Content("~/cultural-gifts-souvenirs")">Explore the collection <span aria-hidden="true">→</span></a>
+    </section>
+    <details class="ta-credits">
+        <summary>Photo credits</summary>
+        <ul>
+            <li><a href="https://commons.wikimedia.org/wiki/File:Street_of_Facades,_Petra.jpg">Street of Facades, Petra</a> by Bernard Gagnon, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</li>
+            <li><a href="https://commons.wikimedia.org/wiki/File:تطريز_ثراثي_أردني_وفلسطيني،_وأعمال_يدوية_من_التراث_الأردني.jpg">Traditional embroidery</a> by إسراء شحادة, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+            <li><a href="https://commons.wikimedia.org/wiki/File:Jordanian_earthenware.jpg">Jordanian earthenware</a> by RazanTMousa, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li>
+            <li><a href="https://commons.wikimedia.org/wiki/File:حرف_تقليدية_أردنية.jpg">Jordanian traditional crafts</a> by RubyGoes, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+        </ul>
+        <p>Images are cropped for display. The Petra image is resized.</p>
+    </details>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsBottom, additionalData = Model })
+</div>
+
+}
+else
+{
+<div class="page topic-page" id="ph-topic">
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsTop, additionalData = Model })
+    <div class="page-title" id="ph-title">
+        <h1>@Model.Title</h1>
+    </div>
+    <div class="page-body">
+        @Html.Raw(Model.Body)
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsBottom, additionalData = Model })
+</div>
+}

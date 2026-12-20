@@ -1,0 +1,16 @@
+@model string
+@using System.Text.RegularExpressions
+
+@{
+    var entries = Regex.Split(Model ?? string.Empty, @"<br\s*/?>", RegexOptions.IgnoreCase)
+        .Where(entry =>
+        {
+            var label = System.Net.WebUtility.HtmlDecode(entry).TrimStart();
+            return !label.StartsWith("Gift wrap", StringComparison.OrdinalIgnoreCase)
+                && !label.StartsWith("تغليف الهدايا", StringComparison.OrdinalIgnoreCase)
+                && !label.StartsWith("تغليف الهدية", StringComparison.OrdinalIgnoreCase);
+        });
+}
+<div class="selected-checkout-attributes">
+    @Html.Raw(string.Join("<br />", entries))
+</div>

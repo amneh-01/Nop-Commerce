@@ -1,0 +1,31 @@
+@using Nop.Core
+@using Nop.Services.Topics
+@inject ITopicService topicService
+@inject IStoreContext storeContext
+@{
+    var store = await storeContext.GetCurrentStoreAsync();
+    var about = await topicService.GetTopicBySystemNameAsync("AboutUs", store.Id);
+    var aboutUrl = about != null ? await NopUrl.RouteGenericUrlAsync(about) : Url.Content("~/about-us");
+}
+<section class="ta-home-about" aria-labelledby="ta-home-about-title" lang="en" dir="ltr">
+    <div class="ta-home-about__copy">
+        <span class="ta-home-about__eyebrow">Our heritage</span>
+        <h2 id="ta-home-about-title">About Thaqafa</h2>
+        <p>Thaqafa celebrates Jordanian and Arab heritage through handmade crafts, traditional designs, and meaningful gifts, each with a story to tell.</p>
+        <a href="@aboutUrl">Discover our story <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="ta-home-about__photos">
+        <figure>
+            <img src="@Url.Content("~/Themes/Mode/Content/images/about/embroidery.jpg")" alt="Traditional Jordanian and Palestinian embroidery" loading="lazy" />
+        </figure>
+        <figure>
+            <img src="@Url.Content("~/Themes/Mode/Content/images/about/pottery.jpg")" alt="Jordanian earthenware pottery" loading="lazy" />
+        </figure>
+    </div>
+    <details class="ta-home-about__credits">
+        <summary>Photo credits</summary>
+        <p><a href="https://commons.wikimedia.org/wiki/File:تطريز_ثراثي_أردني_وفلسطيني،_وأعمال_يدوية_من_التراث_الأردني.jpg">إسراء شحادة</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+        <p><a href="https://commons.wikimedia.org/wiki/File:Jordanian_earthenware.jpg">RazanTMousa</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+        <p>Images cropped for display.</p>
+    </details>
+</section>

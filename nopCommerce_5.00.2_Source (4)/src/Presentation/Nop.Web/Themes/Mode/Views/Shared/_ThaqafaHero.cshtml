@@ -1,0 +1,23 @@
+<section class="ta-home-hero ta-home-hero--banners" aria-label="Thaqafa heritage collection" lang="en" dir="ltr" data-ta-hero>
+    <div class="ta-home-hero__slides" aria-hidden="true">
+        <picture>
+            <source media="(max-width: 760px)" srcset="@Url.Content("~/Themes/Mode/Content/images/home/thaqafa-mobile.jpg")" />
+            <img class="ta-home-hero__image ta-home-hero__base" src="@Url.Content("~/Themes/Mode/Content/images/home/thaqafa.jpg")" alt="" />
+        </picture>
+        <img class="ta-home-hero__image ta-home-hero__second" src="@Url.Content("~/Themes/Mode/Content/images/home/traditional-clothing-mobile.jpg")" alt="" />
+    </div>
+    <div class="ta-home-hero__shade"></div>
+    <div class="ta-home-hero__content">
+        <span class="ta-home-hero__eyebrow">Jordanian &amp; Arab heritage</span>
+        <h1>Welcome to <span>Thaqafa</span></h1>
+        <p>Discover the beauty of cultural heritage through traditional clothing, handmade crafts, jewelry, and meaningful gifts.</p>
+        <a class="ta-home-hero__shop" href="@Url.RouteUrl("Thaqafa.Shop")" aria-label="Explore Thaqafa products">Shop Now <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="ta-home-hero__controls" aria-label="Slideshow controls">
+        <button type="button" data-ta-prev aria-label="Previous image">←</button>
+        <span data-ta-count aria-live="off">1 / 2</span>
+        <button type="button" data-ta-next aria-label="Next image">→</button>
+        <button type="button" data-ta-pause aria-label="Pause slideshow" aria-pressed="false">Ⅱ</button>
+    </div>
+</section>
+<script asp-location="Footer" src="~/Themes/Mode/Content/js/thaqafa-hero.js"></script>

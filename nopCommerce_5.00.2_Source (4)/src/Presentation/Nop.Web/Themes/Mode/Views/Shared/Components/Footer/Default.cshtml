@@ -1,0 +1,97 @@
+@using Nop.Services.Topics
+@inject ITopicService topicService
+@model FooterModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Tax
+@using Nop.Core.Domain.Topics
+@using Nop.Services.Configuration
+@using Nop.Services.Localization
+
+@inject IWorkContext workContext
+@inject IStoreContext storeContext
+@inject ISettingService settingService
+@inject ILocalizationService localizationService
+
+@{
+    //Mode: theme texts are installed by the optional companion plugin; the English default is used without it (no log entry)
+    var modeLanguageId = (await workContext.GetWorkingLanguageAsync()).Id;
+    var modeDesignedBy = await localizationService.GetResourceAsync("Themes.Mode.Footer.DesignedBy", modeLanguageId, false, "Designed by");
+
+    //Mode: "Hide theme developer" of the companion plugin, read by its setting key (no plugin types in the theme); shown when the plugin is missing
+    var modeStoreId = (await storeContext.GetCurrentStoreAsync()).Id;
+    var modeHideThemeCredit = await settingService.GetSettingByKeyAsync("ThemeModeSettings.HideThemeCredit", false, modeStoreId, true);
+
+
+}
+<footer class="footer thaqafa-footer">
+    <section class="footer-upper ta-footer-main" lang="en" dir="ltr">
+        @{
+            var footerStore = await storeContext.GetCurrentStoreAsync();
+            var footerAbout = await topicService.GetTopicBySystemNameAsync("AboutUs", footerStore.Id);
+            var footerAboutUrl = footerAbout != null ? await NopUrl.RouteGenericUrlAsync(footerAbout) : Url.Content("~/about-us");
+        }
+        <div class="ta-footer-brand">
+            <div class="ta-footer-name">Thaqafa</div>
+            <p>Discover the beauty of Jordanian and Arab heritage through handmade crafts, traditional designs, and meaningful gifts.</p>
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "mode_footer_about", additionalData = Model })
+        </div>
+        <nav class="ta-footer-links" aria-label="Quick links">
+            <h2>Quick Links</h2>
+            <ul>
+                <li><a href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">Home</a></li>
+                <li><a href="@footerAboutUrl">About Us</a></li>
+                <li><a href="@Url.Content("~/cultural-gifts-souvenirs")">Shop Collection</a></li>
+                <li><a href="@Url.RouteUrl(NopRouteNames.General.CONTACT_US)">Contact Us</a></li>
+            </ul>
+        </nav>
+    </section>
+    <section class="footer-lower">
+        <div class="footer-info">
+            <span class="footer-disclaimer">@T("Content.CopyrightNotice", DateTime.Now.Year, Model.StoreName)</span>
+            @if (Model.DisplayTaxShippingInfoFooter)
+            {
+                var inclTax = await workContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax;
+                <span class="footer-tax-shipping">
+                    @T(inclTax ? "Footer.TaxShipping.InclTax" : "Footer.TaxShipping.ExclTax", await NopUrl.RouteTopicUrlAsync("shippinginfo"))
+                </span>
+            }
+        </div>
+        <div class="footer-credits">
+            @if (!Model.HidePoweredByNopCommerce)
+            {
+                <div class="footer-powered-by">
+                    @*Would you like to remove the "Powered by nopCommerce" link in the bottom of the footer?
+                        Please find more info at https://www.nopcommerce.com/nopcommerce-copyright-removal-key*@
+                    Powered by <a href="@(OfficialSite.Main)" target="_blank" @(Model.IsHomePage ? string.Empty : "rel=nofollow")>nopCommerce</a>
+                </div>
+            }
+            @*Mode: theme credit, nofollow on every page; the store owner can remove it on the plugin's configure page*@
+            @if (!modeHideThemeCredit)
+            {
+                <div class="footer-designed-by">
+                    @modeDesignedBy <a href="https://www.foxnetsoft.com/" target="_blank" rel="nofollow noopener">FoxNetSoft</a>
+                </div>
+            }
+        </div>
+        @await Component.InvokeAsync(typeof(StoreThemeSelectorViewComponent))
+    </section>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.Footer, additionalData = Model })
+</footer>
+
+<script asp-location="Footer">
+    $(function() {
+        $('.block .title').on('click', function () {
+            var e = window, a = 'inner';
+            if (!('innerWidth' in window)) {
+                a = 'client';
+                e = document.documentElement || document.body;
+            }
+            var result = { width: e[a + 'Width'], height: e[a + 'Height'] };
+            //Mode: side blocks collapse below 1024px (the breakpoint of the Mode two-column layout)
+            if (result.width < 1024) {
+                $(this).siblings('.listbox').slideToggle('slow');
+            }
+        });
+    });
+</script>

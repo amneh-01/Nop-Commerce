@@ -1,0 +1,28 @@
+@using Nop.Core
+@using Nop.Services.Catalog
+@using Nop.Services.Localization
+@using Nop.Services.Topics
+@inject ICategoryService categoryService
+@inject ILocalizationService localizationService
+@inject ITopicService topicService
+@inject IStoreContext storeContext
+@{
+    var categories = await categoryService.GetAllCategoriesByParentCategoryIdAsync(0);
+    var store = await storeContext.GetCurrentStoreAsync();
+    var aboutTopic = await topicService.GetTopicBySystemNameAsync("AboutUs", store.Id);
+    var aboutUrl = aboutTopic != null ? await NopUrl.RouteGenericUrlAsync(aboutTopic) : Url.Content("~/about-us");
+}
+<nav class="thaqafa-nav" aria-label="Main navigation">
+    <a href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">Home</a>
+    <details class="thaqafa-categories">
+        <summary>Categories</summary>
+        <div class="thaqafa-categories__list">
+            @foreach (var category in categories)
+            {
+                <a href="@await NopUrl.RouteGenericUrlAsync(category)">@await localizationService.GetLocalizedAsync(category, c => c.Name)</a>
+            }
+        </div>
+    </details>
+    <a href="@aboutUrl">About Us</a>
+    <a href="@Url.RouteUrl(NopRouteNames.General.CONTACT_US)">Contact Us</a>
+</nav>

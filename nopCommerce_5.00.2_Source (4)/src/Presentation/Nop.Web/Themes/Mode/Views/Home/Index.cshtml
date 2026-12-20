@@ -1,0 +1,67 @@
+@using Nop.Services.Localization
+@using Nop.Core
+@inject ILocalizationService localizationService
+@inject IStoreContext storeContext
+@inject IWorkContext workContext
+
+@{
+    Layout = "_ColumnsOne";
+
+    var homepageTitle = await localizationService.GetLocalizedAsync(await storeContext.GetCurrentStoreAsync(), s => s.HomepageTitle);
+
+    //title
+    if (!string.IsNullOrEmpty(homepageTitle))
+    {
+        NopHtml.AddTitleParts(homepageTitle);
+    }
+
+    var homepageDescription = await localizationService.GetLocalizedAsync(await storeContext.GetCurrentStoreAsync(), s => s.HomepageDescription);
+
+    //meta
+    if (!string.IsNullOrEmpty(homepageDescription))
+    {
+        NopHtml.AddMetaDescriptionParts(homepageDescription);
+    }
+
+    //page class
+    NopHtml.AppendPageCssClassParts("html-home-page");
+
+    //Mode: theme texts are installed by the optional companion plugin; the English default is used without it (no log entry)
+    var modeShopByCategory = await localizationService.GetResourceAsync("Themes.Mode.ShopByCategory", (await workContext.GetWorkingLanguageAsync()).Id, false, "Shop by category");
+}
+<div class="page home-page">
+    <div class="page-body">
+        @*Mode: full-bleed hero (companion plugin FoxNetSoft.ThemeMode, or a slider such as FoxNetSoft SliderManager)*@
+        @await Html.PartialAsync("_ThaqafaHero")
+        @await Html.PartialAsync("_ThaqafaHomeAbout")
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeCategories })
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeProducts })
+        @*Mode: "Shop by category" - the home page categories as a text list beside the featured products
+          (each half is hidden by CSS when it has no items)*@
+        <section class="ta-home-products" aria-labelledby="ta-home-products-title" lang="en" dir="ltr">
+            <div class="ta-home-products-heading">
+                <h2 id="ta-home-products-title">Featured Products</h2>
+                <span aria-hidden="true"></span>
+            </div>
+        <div class="mode-shopby">
+            <div class="mode-shopby__cats">
+                <h2 class="mode-shopby__title">@modeShopByCategory</h2>
+                @await Component.InvokeAsync(typeof(HomepageCategoriesViewComponent))
+            </div>
+            <div class="mode-shopby__products">
+                @await Component.InvokeAsync(typeof(HomepageProductsViewComponent))
+            </div>
+        </div>
+        </section>
+        @await Component.InvokeAsync(typeof(FilterLevelValueSearchViewComponent))
+        @*Mode: service strip (companion plugin)*@
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "mode_home_usp" })
+        @*Mode: lookbook stories (companion plugin)*@
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "mode_home_lookbook" })
+        @*Mode: collection tiles (companion plugin)*@
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "mode_home_promo" })
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeBestSellers })
+        @await Component.InvokeAsync(typeof(HomepageBestSellersViewComponent))
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBottom })
+    </div>
+</div>

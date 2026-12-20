@@ -1,0 +1,49 @@
+@using Nop.Core
+@using Nop.Services.Localization
+@using Nop.Services.Themes
+
+@inject IThemeContext themeContext
+@inject ILocalizationService localizationService
+@inject IWorkContext workContext
+
+@{
+    Layout = "_Root.Head";
+
+    //Mode: the theme script (vanilla JS, no dependencies) goes to the footer
+    var modeThemeName = await themeContext.GetWorkingThemeNameAsync();
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{modeThemeName}/Content/js/mode.js");
+
+    //Mode: theme texts are installed by the optional companion plugin; the English default is used without it (no log entry)
+    var modeLanguageId = (await workContext.GetWorkingLanguageAsync()).Id;
+    var modeBackToTop = await localizationService.GetResourceAsync("Themes.Mode.BackToTop", modeLanguageId, false, "Back to top");
+}
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyStartHtmlTagAfter })
+@{ await Html.RenderPartialAsync("_Notifications"); }
+@{ await Html.RenderPartialAsync("_JavaScriptDisabledWarning"); }
+<div class="master-wrapper-page">
+    @await Component.InvokeAsync(typeof(AdminHeaderLinksViewComponent))
+    @*Mode: announcement bar, the bar (logo, menu, icons) and the search panel; the menu in the bar is the off-canvas drawer on phones*@
+    <div class="mode-header-wrap">
+        @{ await Html.RenderPartialAsync("_Header"); }
+        <div class="mode-drawer-backdrop" hidden></div>
+    </div>
+    <main class="master-wrapper-content" id="main">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentBefore })
+
+        @if (IsSectionDefined("Breadcrumb"))
+        {
+            @RenderSection("Breadcrumb")
+        }
+        <div class="master-column-wrapper">
+            @RenderBody()
+        </div>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentAfter })
+    </main>
+    @await Component.InvokeAsync(typeof(FooterViewComponent))
+</div>
+<button type="button" class="mode-totop" hidden>
+    <span class="mode-icon mode-icon--arrow-up" aria-hidden="true"></span>
+    <span class="mode-sr">@modeBackToTop</span>
+</button>
+@await Component.InvokeAsync(typeof(EuCookieLawViewComponent))
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyEndHtmlTagBefore })
